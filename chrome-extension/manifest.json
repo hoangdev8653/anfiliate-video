@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stylo · Nhập sản phẩm Shopee",
-  "version": "0.1.0",
+  "version": "0.1.10",
   "description": "Đọc sản phẩm đang mở trên Shopee và đưa vào Stylo.",
   "action": {
     "default_title": "Nhập sản phẩm vào Stylo",
@@ -17,6 +17,6 @@
       "run_at": "document_idle"
     }
   ],
-  "permissions": ["activeTab", "storage", "tabs"],
-  "host_permissions": ["http://localhost:3000/*", "http://localhost:3002/*"]
+  "permissions": ["activeTab", "storage", "tabs", "scripting"],
+  "host_permissions": ["http://localhost:3002/*"]
 }

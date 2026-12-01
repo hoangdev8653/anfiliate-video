@@ -10,26 +10,30 @@ export const dynamic = "force-dynamic";
 
 const root = process.cwd();
 const uploadDirectory = path.join(root, "public", "uploads");
+const importDirectory = path.join(root, "public", "imports");
 const scriptPath = path.join(root, "scripts", "garment_cutout.py");
 
 function localUploadPath(imageUrl: string) {
-  if (!imageUrl.startsWith("/uploads/")) return null;
+  const directory = imageUrl.startsWith("/uploads/") ? uploadDirectory : imageUrl.startsWith("/imports/") ? importDirectory : null;
+  if (!directory) return null;
   const fileName = path.basename(imageUrl);
   if (!/^[a-zA-Z0-9-]+\.(?:jpe?g|png|webp)$/i.test(fileName)) return null;
-  return path.join(uploadDirectory, fileName);
+  return path.join(directory, fileName);
 }
 
 function runPython(args: string[]) {
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     const child = spawn("python", args, { windowsHide: true });
     let stderr = "";
+    let stdout = "";
     child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString(); });
+    child.stdout.on("data", (chunk: Buffer) => { stdout += chunk.toString(); });
     child.on("error", reject);
-    child.on("close", (code) => code === 0 ? resolve() : reject(new Error(stderr || `Trình tách quần áo dừng với mã ${code}.`)));
+    child.on("close", (code) => code === 0 ? resolve(stdout) : reject(new Error(stderr || `Trình tách quần áo dừng với mã ${code}.`)));
   });
 }
 
-async function prepareSource(imageUrl: string, temporaryDirectory: string) {
+async function prepareSource(imageUrl: string, temporaryDirectory: string, index: number) {
   const uploaded = localUploadPath(imageUrl);
   if (uploaded) {
     await access(uploaded);
@@ -43,7 +47,7 @@ async function prepareSource(imageUrl: string, temporaryDirectory: string) {
   if (!response.ok || !(response.headers.get("content-type") || "").startsWith("image/")) throw new Error("Không thể tải ảnh sản phẩm từ Shopee.");
   const content = Buffer.from(await response.arrayBuffer());
   if (!content.length || content.length > 12 * 1024 * 1024) throw new Error("Ảnh sản phẩm quá lớn hoặc rỗng.");
-  const sourcePath = path.join(temporaryDirectory, "source.jpg");
+  const sourcePath = path.join(temporaryDirectory, `source-${index}.jpg`);
   await writeFile(sourcePath, content);
   return sourcePath;
 }
@@ -51,14 +55,16 @@ async function prepareSource(imageUrl: string, temporaryDirectory: string) {
 export async function POST(request: Request) {
   let temporaryDirectory: string | undefined;
   try {
-    const { image } = await request.json() as { image?: unknown };
-    if (typeof image !== "string") return NextResponse.json({ error: "Thiếu ảnh sản phẩm." }, { status: 400 });
+    const { image, images } = await request.json() as { image?: unknown; images?: unknown };
+    const requestedImages = Array.isArray(images) ? images.filter((value): value is string => typeof value === "string") : typeof image === "string" ? [image] : [];
+    if (!requestedImages.length || requestedImages.length > 8) return NextResponse.json({ error: "Thiếu ảnh sản phẩm hợp lệ." }, { status: 400 });
     temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "stylo-cutout-"));
-    const sourcePath = await prepareSource(image, temporaryDirectory);
+    const sourcePaths = await Promise.all(requestedImages.map((source, index) => prepareSource(source, temporaryDirectory!, index)));
     await mkdir(uploadDirectory, { recursive: true });
     const outputName = `${randomUUID()}.png`;
-    await runPython([scriptPath, sourcePath, path.join(uploadDirectory, outputName)]);
-    return NextResponse.json({ imageUrl: `/uploads/${outputName}` });
+    const result = await runPython([scriptPath, path.join(uploadDirectory, outputName), ...sourcePaths]);
+    const details = JSON.parse(result) as { selected?: number; count?: number };
+    return NextResponse.json({ imageUrl: `/uploads/${outputName}`, sourceCount: details.count ?? sourcePaths.length, selectedIndex: details.selected ?? 0 });
   } catch (error) {
     console.error("Garment cutout failed", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không thể tách quần áo." }, { status: 500 });

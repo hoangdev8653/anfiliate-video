@@ -10,6 +10,8 @@ type Model = {
 type Product = {
   name: string;
   image: string;
+  images?: string[];
+  gallery?: Array<{ image: string; label: "model" | "product" | "qr" | "promotion" | "info" | "video" | "unknown"; confidence: number }>;
   price?: string;
   currency?: string;
   variant?: string;
@@ -52,12 +54,19 @@ export default function Home() {
   const [productCutout, setProductCutout] = useState("");
   const [uploadingCutout, setUploadingCutout] = useState(false);
   const [isCuttingGarment, setIsCuttingGarment] = useState(false);
+  const [cutoutNotice, setCutoutNotice] = useState("");
+  const [selectedGalleryImages, setSelectedGalleryImages] = useState<string[]>([]);
+  const [isolatedGalleryImages, setIsolatedGalleryImages] = useState<string[]>([]);
+  const [isIsolatingPeople, setIsIsolatingPeople] = useState(false);
+  const [isolationError, setIsolationError] = useState("");
   const [generatedImages, setGeneratedImages] = useState<Record<number, string>>({});
   const [uploadingScene, setUploadingScene] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [isRendering, setIsRendering] = useState(false);
   const [renderError, setRenderError] = useState("");
+  const [isFaceSwapping, setIsFaceSwapping] = useState(false);
+  const [faceSwapError, setFaceSwapError] = useState("");
   const productReady = product !== null;
   const selectedModel = models.find((model) => model.id === modelId) ?? models[0];
 
@@ -135,6 +144,7 @@ export default function Home() {
       const payload = await response.json();
       if (!response.ok || !payload.imageUrl) throw new Error(payload.error ?? "Không thể tải ảnh sản phẩm lên.");
       setProductCutout(payload.imageUrl);
+      setCutoutNotice("");
       setVideoUrl("");
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Không thể tải ảnh sản phẩm lên.");
@@ -151,11 +161,12 @@ export default function Home() {
       const response = await fetch("/api/products/cutout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ image: product.image })
+        body: JSON.stringify({ images: product.images?.length ? product.images : [product.image] })
       });
       const payload = await response.json();
       if (!response.ok || !payload.imageUrl) throw new Error(payload.error ?? "Không thể tách quần áo.");
       setProductCutout(payload.imageUrl);
+      setCutoutNotice(payload.sourceCount > 1 ? `Đã tự chọn 1 ảnh tốt nhất từ ${payload.sourceCount} ảnh gallery.` : "Đã tách từ ảnh sản phẩm hiện có.");
       setVideoUrl("");
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Không thể tách quần áo.");
@@ -189,6 +200,93 @@ export default function Home() {
     }
   }
 
+  async function replaceFaces() {
+    const images = previewScenes.slice(0, outfitCount).map((_scene, index) => generatedImages[index]);
+    if (images.some((image) => !image) || isFaceSwapping) return;
+    setIsFaceSwapping(true); setFaceSwapError("");
+    try {
+      const response = await fetch("/api/faces/swap", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images, modelId }) });
+      const payload = await response.json();
+      if (!response.ok || !Array.isArray(payload.images)) throw new Error(payload.error ?? "Không thể thay mặt.");
+      setGeneratedImages(Object.fromEntries(payload.images.map((image: string, index: number) => [index, image])));
+      setVideoUrl("");
+    } catch (error) { setFaceSwapError(error instanceof Error ? error.message : "Không thể thay mặt."); }
+    finally { setIsFaceSwapping(false); }
+  }
+
+  function toggleGalleryImage(image: string) {
+    setSelectedGalleryImages((current) => current.includes(image) ? current.filter((item) => item !== image) : [...current, image].slice(0, 6));
+  }
+
+  function continueWithGalleryImages() {
+    if (!selectedGalleryImages.length) return;
+    setGeneratedImages(Object.fromEntries(selectedGalleryImages.map((image, index) => [index, image])));
+    setOutfitCount(selectedGalleryImages.length);
+    setVideoUrl("");
+    setScreen("images");
+  }
+
+  async function isolateSelectedPeople() {
+    if (!selectedGalleryImages.length || selectedGalleryImages.length > 3 || isIsolatingPeople) return;
+    setIsIsolatingPeople(true);
+    setIsolationError("");
+    try {
+      const response = await fetch("/api/images/isolate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ images: selectedGalleryImages })
+      });
+      const payload = await response.json();
+      if (!response.ok || !Array.isArray(payload.images) || !payload.images.length) throw new Error(payload.error ?? "Không thể tách người mẫu.");
+      setIsolatedGalleryImages(payload.images);
+      setSelectedGalleryImages(payload.images.slice(0, 6));
+    } catch (error) {
+      setIsolationError(error instanceof Error ? error.message : "Không thể tách người mẫu và nền.");
+    } finally {
+      setIsIsolatingPeople(false);
+    }
+  }
+
+  if (screen === "product" && product) {
+    const allGallery = product.gallery ?? (product.images?.map((image) => ({ image, label: "unknown" as const, confidence: 0 })) ?? [{ image: product.image, label: "unknown" as const, confidence: 0 }]);
+    const galleryImages = allGallery.filter((asset) => asset.label === "model" || asset.label === "product" || asset.label === "unknown").map((asset) => asset.image);
+    const skippedCount = allGallery.length - galleryImages.length;
+    const displayGalleryImages = [...galleryImages, ...isolatedGalleryImages];
+    return (
+      <main className="shell image-stage-shell">
+        <header className="topbar">
+          <button className="back-link" type="button" onClick={() => setScreen("brief")}>← Quay lại brief</button>
+          <span className="stage">Chọn ảnh cho video</span>
+          <span className="step-count">Bước 3 / 4</span>
+        </header>
+        <section className="image-stage-heading product-stage-heading">
+          <p className="eyebrow">GALLERY SHOPEE</p>
+          <h1>Chọn ảnh người mẫu<br />dùng trong video</h1>
+          <p>Mỗi ảnh dưới đây là một file riêng từ gallery. Tick những ảnh người mẫu đang mặc sản phẩm mà bạn muốn đưa vào video; các ảnh không tick sẽ bị bỏ qua.</p>
+          {skippedCount > 0 && <p className="gallery-filter-note">Đã tự ẩn {skippedCount} ảnh QR, khuyến mãi, bảng chữ hoặc thumbnail video.</p>}
+        </section>
+        <section className="face-choice" aria-label="Chọn khuôn mặt người mẫu">
+          <div><p className="eyebrow">KHUÔN MẶT DÙNG CHO AI</p><h2>Chọn một người mẫu</h2><p>Ảnh đã chọn sẽ dùng ở bước thay khuôn mặt tiếp theo.</p></div>
+          <div className="face-choice-grid">{models.map((model) => <button key={model.id} className={model.id === modelId ? "face-choice-card selected" : "face-choice-card"} type="button" onClick={() => setModelId(model.id)} aria-label="Chọn khuôn mặt người mẫu"><img src={model.image} alt="" /></button>)}</div>
+        </section>
+        <section className="gallery-select-grid" aria-label="Các ảnh gallery sản phẩm">
+          {displayGalleryImages.map((image, index) => {
+            const selected = selectedGalleryImages.includes(image);
+            return <button key={image} type="button" className={selected ? "gallery-select-card selected" : "gallery-select-card"} onClick={() => toggleGalleryImage(image)} aria-pressed={selected}>
+              <img src={image} alt={`Ảnh gallery ${index + 1}`} />
+              <span className="gallery-check">{selected ? "✓ Dùng trong video" : "Tick để dùng"}</span>
+            </button>;
+          })}
+        </section>
+        <section className="product-stage-footer">
+          <button className="secondary-action" type="button" disabled={!selectedGalleryImages.length || selectedGalleryImages.length > 3 || isIsolatingPeople} onClick={isolateSelectedPeople}>{isIsolatingPeople ? "Đang tách người và nền…" : "Tách người & xóa nền (thử)"}</button>
+          <span>{selectedGalleryImages.length ? `Đã chọn ${selectedGalleryImages.length} ảnh` : "Chưa chọn ảnh nào"}</span>
+          <button className="primary-action proceed-button" type="button" disabled={!selectedGalleryImages.length} onClick={continueWithGalleryImages}>Tiếp tục với ảnh đã chọn →</button>
+        </section>
+      </main>
+    );
+  }
+
   if (screen === "product" && product) {
     return (
       <main className="shell image-stage-shell">
@@ -207,7 +305,8 @@ export default function Home() {
             <p className="eyebrow">ẢNH TỪ SHOPEE</p>
             <img src={product.image} alt={product.name} />
             <h2>{product.name}</h2>
-            <p>Ảnh tham chiếu từ trang sản phẩm. Extension sẽ hỗ trợ lấy nhiều ảnh/màu ở bước tiếp theo.</p>
+            <p>Ảnh tham chiếu từ trang sản phẩm. Mỗi ảnh gallery được lưu thành file riêng, không phải ảnh chụp màn hình.</p>
+            {product.images && product.images.length > 1 && <div className="imported-gallery" aria-label="Ảnh gallery đã nhập">{product.images.map((image, index) => <img key={image} src={image} alt={`Ảnh sản phẩm ${index + 1}`} />)}</div>}
             <button className="auto-cut-button" type="button" disabled={isCuttingGarment} onClick={cutOutGarment}>{isCuttingGarment ? "Đang tách quần áo…" : "Tách quần áo tự động →"}</button>
           </article>
           <article className="cutout-card">
@@ -227,6 +326,7 @@ export default function Home() {
                 <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadProductCutout(event.target.files?.[0])} />
               </label>
             )}
+            {cutoutNotice && <p className="cutout-status">{cutoutNotice}</p>}
             <p className="cutout-helper">Không dùng ảnh có người, tay, điện thoại hoặc bối cảnh. Ảnh PNG nền trong suốt cho kết quả đẹp nhất.</p>
           </article>
         </section>
@@ -268,6 +368,8 @@ export default function Home() {
         </section>
         <section className="generation-note"><span>ẢNH ĐẦU VÀO</span><p>Bạn có thể thay từng ảnh bất kỳ lúc nào trước khi ghép video.</p></section>
         {uploadError && <p className="generation-error" role="alert">{uploadError}</p>}
+        <section className="face-swap-panel"><div><p className="eyebrow">AI THAY MẶT</p><h2>Đồng nhất người mẫu</h2><p>Giữ nguyên trang phục và bối cảnh, thay khuôn mặt trong các ảnh đã chọn bằng người mẫu bạn đã chọn.</p></div><button className="primary-action render-button" type="button" disabled={isFaceSwapping || previewScenes.slice(0, outfitCount).some((_scene, index) => !generatedImages[index])} onClick={replaceFaces}>{isFaceSwapping ? "Đang thay mặt…" : "Thay mặt cho ảnh đã chọn →"}</button></section>
+        {faceSwapError && <p className="generation-error" role="alert">{faceSwapError}</p>}
         <section className="render-panel">
           <div><p className="eyebrow">VIDEO</p><h2>Ghép video từ {outfitCount} ảnh</h2><p>Mỗi ảnh hiển thị 4 giây, theo thứ tự từ trái sang phải, kèm caption cảnh.</p></div>
           <button className="primary-action render-button" type="button" disabled={isRendering || previewScenes.slice(0, outfitCount).some((_scene, index) => !generatedImages[index])} onClick={renderVideo}>{isRendering ? "Đang ghép video…" : "Tạo video MP4 →"}</button>

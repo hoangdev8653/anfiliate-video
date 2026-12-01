@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 
 const root = process.cwd();
 const uploadDirectory = path.join(root, "public", "uploads");
+const importDirectory = path.join(root, "public", "imports");
+const isolatedDirectory = path.join(root, "public", "isolated");
+const facesDirectory = path.join(root, "public", "faces");
 const renderDirectory = path.join(root, "public", "renders");
 const ffmpegPath = process.env.FFMPEG_PATH || "D:\\tools\\ffmpeg\\ffmpeg.exe";
 const WIDTH = 1080;
@@ -18,10 +21,17 @@ const PRODUCT_SECONDS = 1.2;
 const SCENE_SECONDS = 2.8;
 
 function localUploadPath(imageUrl: string) {
-  if (!imageUrl.startsWith("/uploads/")) return null;
-  const fileName = path.basename(imageUrl);
-  if (!/^[a-zA-Z0-9-]+\.(?:jpe?g|png|webp)$/i.test(fileName)) return null;
-  return path.join(uploadDirectory, fileName);
+  const directory = imageUrl.startsWith("/uploads/") ? uploadDirectory : imageUrl.startsWith("/imports/") ? importDirectory : null;
+  if (directory) {
+    const fileName = path.basename(imageUrl);
+    if (!/^[a-zA-Z0-9-]+\.(?:jpe?g|png|webp)$/i.test(fileName)) return null;
+    return path.join(directory, fileName);
+  }
+  const isolated = imageUrl.match(/^\/isolated\/([a-zA-Z0-9-]+)\/([a-zA-Z0-9-]+\.png)$/i);
+  if (isolated) return path.join(isolatedDirectory, isolated[1], isolated[2]);
+  const face = imageUrl.match(/^\/faces\/([a-zA-Z0-9-]+\.jpg)$/i);
+  if (face) return path.join(facesDirectory, face[1]);
+  return null;
 }
 
 function run(command: string, args: string[]) {
