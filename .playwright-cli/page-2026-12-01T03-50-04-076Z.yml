@@ -1,0 +1,86 @@
+- generic [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "Stylo trang chủ" [ref=e4] [cursor=pointer]:
+        - /url: "#top"
+        - text: ✦ Stylo
+      - generic [ref=e5]: Tạo video phối đồ
+      - generic [ref=e6]: Bước 1 / 3
+    - generic [ref=e7]:
+      - paragraph [ref=e8]: LOOKBOOK AFFILIATE
+      - heading "Một link sản phẩm. Một video sẵn sàng để tạo." [level=1] [ref=e9]: Một link sản phẩm.Một video sẵn sàng để tạo.
+      - paragraph [ref=e10]: Dán link Shopee hoặc affiliate. Stylo sẽ chuẩn bị brief phối đồ theo style lookbook bạn đã chọn.
+    - region "Quy trình tạo video" [ref=e11]:
+      - generic [ref=e12]:
+        - generic [ref=e13]: "01"
+        - generic [ref=e14]: Thêm sản phẩm
+      - generic [ref=e16]:
+        - generic [ref=e17]: "02"
+        - generic [ref=e18]: Chọn người mẫu
+      - generic [ref=e20]:
+        - generic [ref=e21]: "03"
+        - generic [ref=e22]: Tạo phối đồ
+    - generic [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - generic [ref=e26]:
+            - paragraph [ref=e27]: SẢN PHẨM CHÍNH
+            - heading "Dán link Shopee" [level=2] [ref=e28]
+          - generic [ref=e29]: Chỉ cần 1 link
+        - generic [ref=e30]:
+          - generic [ref=e31]: Link sản phẩm hoặc affiliate
+          - generic [ref=e32]:
+            - generic [aria-hidden] [ref=e33]: ↗
+            - textbox "Link sản phẩm hoặc affiliate" [ref=e34]:
+              - /placeholder: https://shopee.vn/...
+              - text: https://s.shopee.vn/example-affiliate-link
+            - button "Đọc sản phẩm" [ref=e35] [cursor=pointer]
+        - paragraph [ref=e36]: Chấp nhận link sản phẩm thông thường hoặc link affiliate. Link gốc sẽ được giữ lại cho CTA sau này.
+        - generic [ref=e82]:
+          - generic "Ảnh minh hoạ cardigan nâu" [ref=e83]
+          - generic [ref=e85]:
+            - paragraph [ref=e86]: DỮ LIỆU DEMO · CHƯA KẾT NỐI SHOPEE API
+            - heading "Cardigan dệt kim dáng ngắn cổ tròn" [level=3] [ref=e87]
+            - paragraph [ref=e88]:
+              - text: ₫189.000
+              - deletion [ref=e89]: ₫249.000
+            - paragraph [ref=e90]: Mẫu hiển thị cho luồng giao diện. Khi kết nối API, tên, giá và ảnh sẽ lấy từ link của bạn.
+          - generic [ref=e91]: Đã nhận link
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - generic [ref=e39]:
+            - paragraph [ref=e40]: NGƯỜI MẪU
+            - heading "Chọn một gương mặt" [level=2] [ref=e41]
+          - generic [ref=e42]: Giữ nhất quán
+        - paragraph [ref=e43]: Người mẫu được giữ cố định trong toàn bộ video; chỉ outfit và dáng đứng thay đổi.
+        - generic [ref=e44]:
+          - button "L Linh Nữ tính · thanh lịch" [ref=e45] [cursor=pointer]:
+            - generic [ref=e46]: L
+            - generic [ref=e47]:
+              - strong [ref=e48]: Linh
+              - generic [ref=e49]: Nữ tính · thanh lịch
+          - button "A An Tối giản · hiện đại" [active] [pressed] [ref=e50] [cursor=pointer]:
+            - generic [ref=e51]: A
+            - generic [ref=e52]:
+              - strong [ref=e53]: An
+              - generic [ref=e54]: Tối giản · hiện đại
+          - button "M Mai Cá tính · thời trang" [ref=e55] [cursor=pointer]:
+            - generic [ref=e56]: M
+            - generic [ref=e57]:
+              - strong [ref=e58]: Mai
+              - generic [ref=e59]: Cá tính · thời trang
+      - generic [ref=e60]:
+        - generic [ref=e61]:
+          - generic [ref=e62]:
+            - paragraph [ref=e63]: VIDEO
+            - heading "Chọn số phối đồ" [level=2] [ref=e64]
+          - generic [ref=e65]: ~ 12–15 giây
+        - group "Số phối đồ" [ref=e66]:
+          - button "3 phối đồ" [ref=e67] [cursor=pointer]
+          - button "6 phối đồ" [ref=e68] [cursor=pointer]
+        - paragraph [ref=e69]: AI tự chọn các món phụ để minh hoạ phong cách. Chỉ sản phẩm từ link được gắn CTA affiliate.
+        - button "Tạo brief video với An →" [ref=e92] [cursor=pointer]:
+          - text: Tạo brief video với An
+          - generic [ref=e71]: →
+  - button "Open Next.js Dev Tools" [ref=e77] [cursor=pointer]
+  - alert [ref=e81]

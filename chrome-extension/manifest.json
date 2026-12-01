@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Stylo · Nhập sản phẩm Shopee",
+  "version": "0.1.0",
+  "description": "Đọc sản phẩm đang mở trên Shopee và đưa vào Stylo.",
+  "action": {
+    "default_title": "Nhập sản phẩm vào Stylo",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://shopee.vn/*", "https://*.shopee.vn/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["activeTab", "storage", "tabs"],
+  "host_permissions": ["http://localhost:3000/*", "http://localhost:3002/*"]
+}

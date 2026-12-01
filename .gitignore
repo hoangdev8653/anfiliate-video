@@ -1,0 +1,9 @@
+.next/
+node_modules/
+.env.local
+public/generated/*.png
+!public/generated/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+public/renders/*
+!public/renders/.gitkeep

@@ -1,0 +1,60 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - link "Stylo trang chủ" [ref=e4] [cursor=pointer]:
+      - /url: "#top"
+      - text: ✦ Stylo
+    - generic [ref=e5]: Tạo video phối đồ
+    - generic [ref=e6]: Bước 1 / 3
+  - generic [ref=e7]:
+    - paragraph [ref=e8]: LOOKBOOK AFFILIATE
+    - heading "Một link sản phẩm. Một video sẵn sàng để tạo." [level=1] [ref=e9]: Một link sản phẩm.Một video sẵn sàng để tạo.
+    - paragraph [ref=e10]: Dán link Shopee hoặc affiliate. Stylo sẽ chuẩn bị brief phối đồ theo style lookbook bạn đã chọn.
+  - region "Quy trình tạo video" [ref=e11]:
+    - generic [ref=e12]:
+      - generic [ref=e13]: "01"
+      - generic [ref=e14]: Thêm sản phẩm
+    - generic [ref=e16]:
+      - generic [ref=e17]: "02"
+      - generic [ref=e18]: Chọn người mẫu
+    - generic [ref=e20]:
+      - generic [ref=e21]: "03"
+      - generic [ref=e22]: Tạo phối đồ
+  - generic [ref=e23]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]:
+          - paragraph [ref=e27]: SẢN PHẨM CHÍNH
+          - heading "Dán link Shopee" [level=2] [ref=e28]
+        - generic [ref=e29]: Chỉ cần 1 link
+      - generic [ref=e30]:
+        - generic [ref=e31]: Link sản phẩm hoặc affiliate
+        - generic [ref=e32]:
+          - generic [aria-hidden] [ref=e33]: ↗
+          - textbox "Link sản phẩm hoặc affiliate" [ref=e34]:
+            - /placeholder: https://shopee.vn/...
+          - button "Đọc sản phẩm" [ref=e35] [cursor=pointer]
+      - paragraph [ref=e36]: Chấp nhận link sản phẩm thông thường hoặc link affiliate. Link gốc sẽ được giữ lại cho CTA sau này.
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - paragraph [ref=e40]: NGƯỜI MẪU
+          - heading "Chọn một gương mặt" [level=2] [ref=e41]
+        - generic [ref=e42]: Giữ nhất quán
+      - paragraph [ref=e43]: Người mẫu được giữ cố định trong toàn bộ video; chỉ outfit và dáng đứng thay đổi.
+      - generic [ref=e44]:
+        - button "Chọn người mẫu" [disabled] [pressed] [ref=e45]
+        - button "Chọn người mẫu" [disabled] [ref=e46]
+        - button "Chọn người mẫu" [disabled] [ref=e47]
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - paragraph [ref=e51]: VIDEO
+          - heading "Chọn số phối đồ" [level=2] [ref=e52]
+        - generic [ref=e53]: ~ 12–15 giây
+      - group "Số phối đồ" [disabled] [ref=e54]:
+        - button "3 phối đồ" [disabled] [ref=e55]
+        - button "6 phối đồ" [disabled] [ref=e56]
+      - paragraph [ref=e57]: AI tự chọn các món phụ để minh hoạ phong cách. Chỉ sản phẩm từ link được gắn CTA affiliate.
+      - button "Tạo brief video →" [disabled] [ref=e58]:
+        - text: Tạo brief video
+        - generic [ref=e59]: →
